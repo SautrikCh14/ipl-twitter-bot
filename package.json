@@ -1,0 +1,17 @@
+{
+  "name": "ipl-twitter-bot",
+  "version": "1.0.0",
+  "main": "twitterBot.js",
+  "scripts": {
+    "start": "node twitterBot.js",
+    "control": "node telegramControl.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.0.0",
+    "puppeteer": "^21.0.0",
+    "telegraf": "^4.15.0",
+    "twitter-api-v2": "^1.15.0"
+  }
+}
