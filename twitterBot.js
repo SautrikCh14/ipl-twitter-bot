@@ -3,6 +3,9 @@ const axios = require('axios')
 const cheerio = require('cheerio')
 const { TwitterApi } = require('twitter-api-v2')
 const fs = require('fs')
+const http = require('http')
+
+http.createServer((req, res) => res.end('Bot is running!')).listen(process.env.PORT || 3000)
 
 const twitterClient = new TwitterApi({
   appKey: process.env.TWITTER_CONSUMER_KEY,
