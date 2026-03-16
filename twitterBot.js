@@ -69,27 +69,30 @@ async function postTweet(text) {
   }
 }
 
-async function scrapeScore(page) {
+async function scrapeScore() {
   try {
-    await page.reload({ waitUntil: 'networkidle2' })
-    const data = await page.evaluate(() => {
-      const scoreEl = document.querySelector('.cb-lv-scrs-well')
-      const oversEl = document.querySelector('.cb-lv-scrs-well-live')
-      const batsmen = document.querySelectorAll('.cb-lv-bat-scard')
-      const bowlerEl = document.querySelector('.cb-lv-bowl-scard')
-      const teamsEl = document.querySelectorAll('.cb-nav-subhdr .cb-font-16')
-
-      return {
-        score: scoreEl ? scoreEl.innerText.trim() : null,
-        overs: oversEl ? oversEl.innerText.trim() : null,
-        batsman1: batsmen[0] ? batsmen[0].innerText.trim() : null,
-        batsman2: batsmen[1] ? batsmen[1].innerText.trim() : null,
-        bowler: bowlerEl ? bowlerEl.innerText.trim() : null,
-        team1: teamsEl[0] ? teamsEl[0].innerText.trim() : null,
-        team2: teamsEl[1] ? teamsEl[1].innerText.trim() : null,
+    const { data } = await axios.get(process.env.CRICBUZZ_MATCH_URL, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.5',
       }
     })
-    return data
+
+    const $ = cheerio.load(data)
+
+    const score = $('.cb-lv-scrs-well').first().text().trim()
+    const overs = $('.cb-lv-scrs-well-live').first().text().trim()
+    const batsmen = $('.cb-lv-bat-scard')
+    const batsman1 = batsmen.eq(0).text().trim()
+    const batsman2 = batsmen.eq(1).text().trim()
+    const bowler = $('.cb-lv-bowl-scard').first().text().trim()
+    const teams = $('.cb-nav-subhdr .cb-font-16')
+    const team1 = teams.eq(0).text().trim()
+    const team2 = teams.eq(1).text().trim()
+
+    return { score, overs, batsman1, batsman2, bowler, team1, team2 }
+
   } catch (err) {
     console.error('Scraping failed:', err.message)
     return null
@@ -115,17 +118,14 @@ function parseOvers(overs) {
 }
 
 async function main() {
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] })
-  const page = await browser.newPage()
-  await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-  await page.goto(process.env.CRICBUZZ_MATCH_URL, { waitUntil: 'networkidle2' })
+  console.log('Bot started...')
 
   let prevState = loadState()
 
   setInterval(async () => {
     if (!BOT_ACTIVE) return
 
-    const current = await scrapeScore(page)
+    const current = await scrapeScore()
     if (!current || !current.score) return
 
     const prevWickets = parseWickets(prevState.score)
