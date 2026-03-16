@@ -1,5 +1,6 @@
 require('dotenv').config()
-const puppeteer = require('puppeteer')
+const axios = require('axios')
+const cheerio = require('cheerio')
 const { TwitterApi } = require('twitter-api-v2')
 const fs = require('fs')
 
