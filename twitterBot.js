@@ -94,6 +94,10 @@ async function scrapeScore() {
     const team1 = teams.eq(0).text().trim()
     const team2 = teams.eq(1).text().trim()
 
+    console.log('Score:', score)
+    console.log('Overs:', overs)
+    console.log('Team1:', team1, 'Team2:', team2)
+
     return { score, overs, batsman1, batsman2, bowler, team1, team2 }
 
   } catch (err) {
